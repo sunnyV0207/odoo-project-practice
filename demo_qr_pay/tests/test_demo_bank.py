@@ -14,8 +14,7 @@ class TestDemoBank(TransactionCase):
     def test_make_default_keeps_only_one(self):
         self.a.action_make_default()
         self.b.action_make_default()
-        #self.assertTrue(self.b.is_default)
-        self.assertTrue(self.a.is_default)
+        self.assertTrue(self.b.is_default)
         self.assertFalse(self.a.is_default)
 
     def test_closed_bank_cannot_be_default(self):
