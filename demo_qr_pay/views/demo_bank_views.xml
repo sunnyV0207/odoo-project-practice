@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="demo_bank_view_tree" model="ir.ui.view">
+        <field name="name">demo.bank.tree</field>
+        <field name="model">demo.bank</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="account"/>
+                <field name="state"/>
+                <field name="is_default"/>
+            </tree>
+        </field>
+    </record>
+    <record id="demo_bank_view_form" model="ir.ui.view">
+        <field name="name">demo.bank.form</field>
+        <field name="model">demo.bank</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_make_default" type="object" string="Make default"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="account"/>
+                        <field name="state"/>
+                        <field name="is_default"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="demo_bank_action" model="ir.actions.act_window">
+        <field name="name">Demo banks</field>
+        <field name="res_model">demo.bank</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="demo_bank_menu" name="Demo banks" action="demo_bank_action" sequence="90"/>
+</odoo>
