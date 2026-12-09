@@ -1,0 +1,51 @@
+name: CI
+# On GitHub this file lives in .github/workflows. On NMT's Forgejo it is
+# .forgejo/workflows/ci.yml and the runner label is nmt-odoo-dedicated.
+on:
+  pull_request:
+  push:
+    branches-ignore: ["14.0"]   # a merge into 14.0 does not run the heavy job again
+
+jobs:
+  fast-checks:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Repository validation
+        run: python .nmt-ci/scripts/validate_repo.py
+
+  odoo-tests:
+    needs: fast-checks
+    runs-on: ubuntu-22.04
+    services:
+      postgres:
+        image: postgres:12
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-dev libxslt1-dev libldap2-dev libsasl2-dev \
+            libpq-dev libjpeg-dev zlib1g-dev libfreetype6-dev build-essential
+      - name: Get Odoo 14
+        run: git clone --depth 1 --branch 14.0 https://github.com/odoo/odoo.git /opt/odoo
+      - name: Python packages
+        run: |
+          pip install wheel "setuptools<58"
+          pip install -r /opt/odoo/requirements.txt
+      - name: Install addon and run its tests
+        run: bash .nmt-ci/scripts/run_odoo_tests.sh
